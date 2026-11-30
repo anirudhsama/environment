@@ -65,8 +65,9 @@ codex = { version = "latest", auto_update = true }
 # whose registry entry allows its native-binary install script; `grok` and `pi`
 # are native release binaries (http:grok, aqua:earendil-works/pi). `agy` is
 # Google's Antigravity CLI (aqua:google-antigravity/antigravity-cli), the name
-# T3 Code looks up on PATH.
-opencode = { version = "latest", auto_update = true }
+# T3 Code looks up on PATH. opencode's postinstall restarts the devbox
+# OpenCode server onto the new version; see opencode-service-reload.
+opencode = { version = "latest", auto_update = true, postinstall = '"$HOME/.local/bin/opencode-service-reload" || true' }
 grok = { version = "latest", auto_update = true }
 pi = { version = "latest", auto_update = true }
 agy = { version = "latest", auto_update = true }

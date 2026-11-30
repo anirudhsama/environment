@@ -1,0 +1,33 @@
+#!/bin/sh
+# Restarts the devbox OpenCode server after mise installs a new opencode, so
+# the long-running service doesn't stay on the version it booted with.
+# opencode's mise postinstall runs this. postinstall fires before `mise
+# upgrade` rewrites mise.lock, and `mise exec` resolves through the lock, so a
+# restart right away could come back on the old version. Instead this detaches
+# a transient unit that waits until mise resolves opencode to the new version,
+# then restarts. No-op off Linux or when the service isn't running.
+set -u
+mise=$HOME/.local/bin/mise
+unit=dev.mise.opencode.service
+
+if [ "${1:-}" = --wait ]; then
+  want=$2
+  i=0
+  while [ "$i" -lt 120 ]; do
+    if [ "$(cd / && "$mise" current opencode 2>/dev/null)" = "$want" ]; then
+      exec systemctl --user try-restart "$unit"
+    fi
+    sleep 5
+    i=$((i + 1))
+  done
+  echo "opencode $want never became current; $unit left as is" >&2
+  exit 1
+fi
+
+[ -n "${MISE_TOOL_VERSION:-}" ] || exit 0
+command -v systemd-run >/dev/null 2>&1 || exit 0
+systemctl --user is-active --quiet "$unit" || exit 0
+# A fixed unit name keeps overlapping installs to one waiter.
+systemd-run --user --quiet --collect --unit=opencode-service-reload \
+  "$0" --wait "$MISE_TOOL_VERSION" >/dev/null 2>&1 || true
+exit 0
