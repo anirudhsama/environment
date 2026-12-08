@@ -9,7 +9,7 @@ command -v bunx >/dev/null 2>&1 || {
 servers=(
   "exa|https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa"
   "slack|https://mcp.slack.com/mcp"
-  "executor|https://mcp.executor.sh/mcp"
+  "executor|https://mcp.executor.sh/mcp?connection=4d1c170a-4ece-4539-be96-d18261eefd65"
 )
 
 sync_agent() {
