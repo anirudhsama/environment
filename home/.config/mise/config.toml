@@ -24,11 +24,9 @@ hunkdiff = { version = "latest", auto_update = true } # aqua:modem-dev/hunk — 
 doppler = "latest"
 hasura-cli = "latest"
 "github:RevenueCat/revenuecat-cli" = { version = "latest", matching = "rc_" }
-# Store CLIs: asc for App Store Connect, gplay for Google Play Console. Release
-# assets are bare versioned binaries, so `bin` names them. gplay's update nag
-# is off in [env]; mise owns upgrades.
+# asc: App Store Connect CLI. Release assets are bare versioned binaries, so
+# `bin` names it.
 "github:rorkai/App-Store-Connect-CLI" = { version = "latest", bin = "asc", auto_update = true }
-"github:tamtom/play-console-cli" = { version = "latest", bin = "gplay", auto_update = true }
 
 # npm-only CLIs shared by every machine.
 "npm:eas-cli" = { version = "latest", auto_update = true }
@@ -81,7 +79,6 @@ agy = { version = "latest", auto_update = true }
 # install behind its back; mise's auto_update owns upgrades instead.
 [env]
 AGY_CLI_DISABLE_AUTO_UPDATE = "1"
-GPLAY_NO_UPDATE = "1"
 
 [settings]
 experimental = true
