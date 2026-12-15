@@ -123,12 +123,6 @@ Every machine builds Android; only dev-mbp-14 runs devices.
     `package.json`. It goes through `~/.simlock/pinned-agent-device`, which
     the LaunchAgent points at the pinned install (`mise where`) on every
     start.
-  - `warmPool.maxConcurrentBoots` is 1 because two Android cold boots at once
-    on this M1 Max both miss the 180 s boot timeout.
-  - The warm pool keeps one slim iPhone 17 Pro, the model T3 opens by
-    default, and `warmPool.learn` is off. Learning kept six devices warm,
-    which pushed the 32 GB Mac into memory pressure; Simlock then shut them
-    down and booted them again every few minutes.
   - `capacity.config.ramBudget` charges 7 GiB per full iOS simulator and
     3.5 GiB per slim one (the sizes below). Simlock's default of 1.5 GiB let
     it admit far more devices than fit.
@@ -142,8 +136,7 @@ Every machine builds Android; only dev-mbp-14 runs devices.
     (universal links), `photos` and `pim`. Slim still breaks StoreKit
     (`icloud` and `other` stop the AMS and Wallet daemons it needs), widgets
     and Live Activities, and iCloud Keychain; lease with `--mode full` for
-    those. After changing the mode, `simlock warm forget ios <model> 27.0
-    --mode <old>` so the warm pool stops keeping devices of the old mode.
+    those.
 
   **Upgrading.** The gateway and worker must run the same protocol, so bump
   `npm:simlock` in the global mise config, then on both machines run
@@ -154,27 +147,25 @@ Every machine builds Android; only dev-mbp-14 runs devices.
   a bump takes effect at the restart, and an extra installed version changes
   nothing. Nothing restarts them on its own. A restart ends running leases.
 
-  **agent-device ahead of Simlock.** T3 Nightly pins agent-device 0.21.41,
-  which speaks daemon RPC protocol 3. Simlock 0.8.0 (the newest release, and
-  upstream `main`) only accepts protocol 2: its worker refuses a protocol-3
-  agent-device, and its bundled `@agent-device/proxy` 0.21.36 reports
-  protocol 2, which T3's client refuses. Until a Simlock release accepts
-  protocol 3, the worker's simlock 0.8.0 install on dev-mbp-14 is patched by
-  hand; the devbox gateway runs stock. In
-  `~/.local/share/mise/installs/npm-simlock/0.8.0/node_modules/.mise/`:
-
-  - `@agent-device+proxy@0.21.36/node_modules/@agent-device/proxy` holds
-    `@agent-device/proxy` 0.21.41's `package.json` and `dist/` (it has no
-    dependencies). The original is in `~/.simlock/proxy-0.21.36.bak`.
-  - `simlock@0.8.0/node_modules/simlock/dist/agent-device/shared/compatibility.js`
-    sets `AGENT_DEVICE_RPC_PROTOCOL_VERSION = 3`. The original is in
-    `~/.simlock/compatibility.js.bak`.
-
-  Reinstalling simlock 0.8.0 drops both patches. Check with `curl -s -H
+  **agent-device follows T3.** Pin `npm:agent-device` to the version in T3
+  Nightly's `apps/server/src/device/deviceToolVersions.json`, not the newest.
+  Simlock and agent-device must speak the same daemon RPC protocol (3 since
+  Simlock 0.9.0 and agent-device 0.21.40). Check with `curl -s -H
   "Authorization: Bearer $(cat ~/.config/simlock/tokens/t3-devbox)"
   http://127.0.0.1:4700/v1/agent-device/health` on the devbox: the proxy and
-  its upstream should both report `"rpcProtocolVersion":3`. Once a Simlock
-  release accepts protocol 3, bump `npm:simlock` and drop this section.
+  its upstream should both report `"rpcProtocolVersion":3`.
+
+  **Patched proxy.** agent-device 0.22 refuses artifact downloads
+  (screenshots, recordings) without the lease id, and the
+  `@agent-device/proxy` 0.21.43 that simlock 0.11.0 bundles drops it, so they
+  fail with a 401 (callstackincubator/simlock#2282). The worker's install on
+  dev-mbp-14 is patched by hand; the devbox gateway runs stock. In
+  `~/.local/share/mise/installs/npm-simlock/0.11.0/node_modules/.mise/`,
+  `@agent-device+proxy@0.21.43/node_modules/@agent-device/proxy` holds the
+  0.22.4 package (it has no dependencies). The original is in
+  `~/.simlock/proxy-0.21.43.bak`. Reinstalling simlock 0.11.0 drops the patch.
+  The fix is merged upstream (#2381): bump `npm:simlock` to the first release
+  after 0.11.0 and drop this paragraph.
 
   Token secrets live only in `~/.config/simlock/tokens/<label>` on the devbox
   and where they are used: the worker's `~/.simlock/config.json` and each T3

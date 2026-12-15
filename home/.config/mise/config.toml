@@ -51,13 +51,10 @@ android-cli = { version = "latest", auto_update = true }
 # both (see README). Low npm download counts trip
 # mise's supply-chain check; the package is Callstack's, published from
 # callstackincubator/simlock.
-"npm:simlock" = { version = "0.8.0", allow_low_downloads = true }
+"npm:simlock" = { version = "0.11.0", allow_low_downloads = true }
 # The worker's agent-device must be the version T3 pins in
-# apps/server/src/device/deviceToolVersions.json. 0.21.41 speaks RPC
-# protocol 3, which simlock 0.8.0 doesn't support yet, so the worker's
-# install is patched by hand (see README, Simlock, "agent-device ahead of
-# Simlock").
-"npm:agent-device" = "0.21.41"
+# apps/server/src/device/deviceToolVersions.json.
+"npm:agent-device" = "0.22.0"
 
 # Coding agents. Bare mise aliases follow the same backends Omarchy uses; Grok
 # is explicit because that is Omarchy's package choice and xAI's published CLI.
