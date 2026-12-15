@@ -19,13 +19,6 @@ if command -v fish >/dev/null 2>&1; then
   fish -c 'source scripts/tide-settings.fish'
 fi
 
-# --- herdr ------------------------------------------------------------------
-# Native installer rather than a package: `herdr update --handoff` upgrades the
-# server without killing running agent sessions, which package installs can't.
-if ! command -v herdr >/dev/null 2>&1; then
-  curl -fsSL https://herdr.dev/install.sh | sh
-fi
-
 # --- Rex agent skill and session-start hooks --------------------------------
 # Writes ~/.claude/skills/rex, ~/.agents/skills/rex (tracked), and hooks into
 # ~/.claude/settings.json (tracked) and ~/.codex/hooks.json. Idempotent. Rex

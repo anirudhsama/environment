@@ -28,7 +28,7 @@ min_version = "2026.11.12"
 #   1. OS package (pacman / brew) when it exists and tracks upstream
 #   2. mise [tools] when it isn't packaged, the distro lags, or it's npm-only
 #   3. a vendor self-updater only where lifecycle semantics require it
-#      (herdr's live handoff, and mise itself)
+#      (mise itself)
 #
 # Cross-machine CLIs and runtimes live in home/.config/mise/config.toml so they
 # are on PATH everywhere, not just inside this repo.
@@ -53,7 +53,6 @@ min_version = "2026.11.12"
 "~/.config/fish" = { source = "home/.config/fish", mode = "symlink-each" }
 "~/.config/ghostty" = { source = "home/.config/ghostty", mode = "symlink-each" }
 "~/.config/git" = { source = "home/.config/git", mode = "symlink-each" }
-"~/.config/herdr" = { source = "home/.config/herdr", mode = "symlink-each" }
 "~/.config/hunk" = { source = "home/.config/hunk", mode = "symlink-each" }
 "~/.config/mise" = { source = "home/.config/mise", mode = "symlink-each" }
 "~/.config/nvim" = { source = "home/.config/nvim", mode = "symlink-each" }
@@ -65,6 +64,6 @@ min_version = "2026.11.12"
 # so neither script needs a `uname` branch. Runs on every `mise bootstrap`, so
 # it stays idempotent.
 [tasks.bootstrap]
-description = "Post-bootstrap convergence (fisher, claude-code, herdr, MCPs)"
+description = "Post-bootstrap convergence (fisher, claude-code, MCPs)"
 depends = ["platform"]
 run = "./scripts/bootstrap-common"

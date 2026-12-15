@@ -56,8 +56,8 @@ enables `mise self-update`, and mise ships near-daily so every distro lags it.
 1. **OS package** (`[bootstrap.packages]`) when it exists and tracks upstream —
    on Arch that's nearly everything, and it brings completions and manpages.
 2. **mise `[tools]`** when it isn't packaged, the distro lags, or it's npm-only.
-3. **A vendor self-updater** only where lifecycle semantics require it: herdr's
-   live handoff, and mise itself.
+3. **A vendor self-updater** only where lifecycle semantics require it: mise
+   itself.
 
 Claude and Codex use the same mise backends selected by Omarchy. OpenCode 2,
 Grok, and Pi come from npm through mise, because Omarchy's OpenCode backend only

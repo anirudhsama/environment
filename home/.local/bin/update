@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full devbox upgrade, run on demand at the keyboard: Arch packages, mise, herdr.
+# Full devbox upgrade, run on demand at the keyboard: Arch packages, mise, T3 Code.
 set -euo pipefail
 
 echo ">> Consider a CloudPe snapshot before kernel/major updates."
@@ -34,13 +34,7 @@ if command -v mise >/dev/null 2>&1; then
   mise outdated || true
 fi
 
-# Tools that manage their own updates, so neither pacman nor mise sees them.
-
-# --handoff swaps the herdr server without killing running agent sessions.
-if command -v herdr >/dev/null 2>&1; then
-  herdr update --handoff || true
-fi
-
+# T3 Code manages its own updates, so neither pacman nor mise sees it.
 # Unlike updates from a T3 client, this also rewrites the service unit to the
 # new launcher. Asks before restarting, since that interrupts agent turns.
 if command -v t3 >/dev/null 2>&1; then
