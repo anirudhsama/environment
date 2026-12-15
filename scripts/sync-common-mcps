@@ -8,7 +8,7 @@ command -v bunx >/dev/null 2>&1 || {
 
 servers=(
   "exa|https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa"
-  "executor|https://mcp.executor.sh/mcp?connection=4d1c170a-4ece-4539-be96-d18261eefd65"
+  "executor|https://mcp.executor.sh/mcp"
 )
 
 sync_agent() {
