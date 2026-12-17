@@ -204,6 +204,26 @@ machines: the Rex skill for Claude Code, Codex, OpenCode, and Pi, plus
 session-start hooks for Claude Code and Codex (Codex asks you to approve its
 hook once, with `/hooks`). Agents started outside Rex still get the skill.
 
+## AWS and Ravion
+
+Bootstrap installs `aws` (pacman / brew) and `ravion` (mise). Sign-in is by
+hand, once per machine. `~/.aws/config` holds no secrets, only the SSO portal,
+account IDs and role names, but this repo is public, so it stays out:
+
+```sh
+# First machine: create the default profile. After that, copy ~/.aws/config over.
+aws configure sso --profile default
+aws sso login                  # --use-device-code on the devbox; repeat when it expires
+aws sts get-caller-identity    # confirm the account
+
+ravion login                   # prints a URL and code, so it works over SSH
+ravion switch                  # only with more than one organization
+```
+
+`default` is the development account. Production is always an explicit
+`--profile`. Ravion reaches AWS through a role in each connected account, not
+through these profiles.
+
 ## Machine-local files (never committed)
 
 | File | Holds |
@@ -213,6 +233,9 @@ hook once, with `/hooks`). Agents started outside Rex still get the skill.
 | `~/.claude/settings.local.json` | machine-local Claude Code settings |
 | `~/.codex/config.toml` | Codex rewrites this at runtime; seed from `home/.codex/config.toml.example` |
 | `~/.codex/auth.json`, `~/.local/share/atuin/key` | credentials — back up via 1Password, not git |
+| `~/.aws/config` | AWS SSO profiles: no secrets, but account IDs and the portal URL |
+| `~/.aws/credentials` | static AWS keys for the profiles that don't use SSO |
+| `~/.config/ravion/auth.json` | Ravion login |
 | `~/.config/opencode/serve.env` | devbox OpenCode server password; `bootstrap-linux` generates it if missing |
 | `~/.simlock/` | Simlock state, config and tokens; the worker's join token sits in `config.json` |
 | `~/.config/mise/miserc.local.toml` | this machine's mise modules (`env = ["simlock-worker"]` on dev-mbp-14) |

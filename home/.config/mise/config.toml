@@ -27,6 +27,9 @@ hasura-cli = "latest"
 # asc: App Store Connect CLI. Release assets are bare versioned binaries, so
 # `bin` names it.
 "github:rorkai/App-Store-Connect-CLI" = { version = "latest", bin = "asc", auto_update = true }
+# Ravion CLI. Homebrew has it but pacman doesn't, so both machines take the
+# GitHub release.
+"github:ravionhq/cli" = { version = "latest", auto_update = true }
 
 # npm-only CLIs shared by every machine.
 "npm:eas-cli" = { version = "latest", auto_update = true }
