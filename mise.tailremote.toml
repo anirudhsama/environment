@@ -1,0 +1,17 @@
+# TailRemote: browser remote desktop host, reached over Tailscale Serve on
+# :7443. A machine module, so only the Mac you control remotely runs it:
+# dev-mbp-14 selects it in ~/.config/mise/miserc.local.toml with
+#   env = ["simlock-worker", "tailremote"]
+#
+# There is no Homebrew cask, and mise's install dir is the wrong home for it:
+# Screen Recording and Accessibility grants and the Remote Unlock helper
+# (an SMAppService LaunchDaemon) expect the bundle in /Applications. So a hook
+# installs a pinned, checksum- and signature-verified release there instead.
+# The app registers its own login item on first launch.
+#
+# TailRemote authorizes any tailnet peer that can reach :7443, with no user
+# check or approval prompt, so the tailnet policy must limit that port to your
+# own devices (see README).
+[bootstrap.hooks.final]
+description = "TailRemote: install the pinned release"
+run = "{{ config_root }}/scripts/tailremote-install"

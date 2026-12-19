@@ -204,6 +204,31 @@ machines: the Rex skill for Claude Code, Codex, OpenCode, and Pi, plus
 session-start hooks for Claude Code and Codex (Codex asks you to approve its
 hook once, with `/hooks`). Agents started outside Rex still get the skill.
 
+## TailRemote
+
+dev-mbp-14 is driven remotely with [TailRemote](https://github.com/LewisOrton/tailremote),
+a browser remote desktop host served on `https://dev-mbp-14.<tailnet>.ts.net:7443`.
+Its machine module (`mise.tailremote.toml`) installs a pinned release into
+`/Applications` with `scripts/tailremote-install`, which checks the SHA-256 and
+the Developer ID team before replacing anything. Select it with
+`env = ["simlock-worker", "tailremote"]` in `miserc.local.toml`.
+
+- **Upgrading.** Bump the three pins in the script and re-run `mise bootstrap`.
+  Ignore the in-app Update button: its manifest is uploaded by hand and the
+  checksum comes from that same manifest. Replacing the app ends open sessions.
+- **Access.** TailRemote gives full control to any tailnet peer that can reach
+  `:7443`, with no user check or approval prompt, so the tailnet policy is the
+  only gate. It must not reach shared-in users or tagged nodes.
+- **First install** needs Screen Recording and Accessibility granted on the Mac
+  (the app's Grant buttons open the panes). Remote Unlock is on: a root
+  LaunchDaemon (`com.reddawn.tailremote.daemon`, approved under Login Items)
+  that injects input at the lock screen. It runs from the app bundle, so after
+  an upgrade check that unlocking still works.
+- **Lid closed.** The built-in panel is broken. `SleepDisabled` is already on, so
+  a closed lid doesn't sleep the Mac; a virtual display keeps a screen to share
+  (`tailremote display add --width 1920 --height 1080 --hidpi`, recreated at
+  every launch). FileVault's pre-boot unlock still needs someone at the Mac.
+
 ## AWS and Ravion
 
 Bootstrap installs `aws` (pacman / brew) and `ravion` (mise). Sign-in is by
@@ -238,7 +263,7 @@ through these profiles.
 | `~/.config/ravion/auth.json` | Ravion login |
 | `~/.config/opencode/serve.env` | devbox OpenCode server password; `bootstrap-linux` generates it if missing |
 | `~/.simlock/` | Simlock state, config and tokens; the worker's join token sits in `config.json` |
-| `~/.config/mise/miserc.local.toml` | this machine's mise modules (`env = ["simlock-worker"]` on dev-mbp-14) |
+| `~/.config/mise/miserc.local.toml` | this machine's mise modules (`env = ["simlock-worker", "tailremote"]` on dev-mbp-14) |
 
 ## Notes
 
