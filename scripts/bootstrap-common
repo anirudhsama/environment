@@ -9,8 +9,11 @@ cd "$(dirname "$0")/.."
 
 # --- fish plugins (fisher reads home/.config/fish/fish_plugins) --------------
 if command -v fish >/dev/null 2>&1; then
-  fish -c 'functions -q fisher; or begin; curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source; and fisher install jorgebucaran/fisher; end'
-  fish -c 'fisher update'
+  # fisher install/update read extra plugin names from a non-TTY stdin until
+  # EOF. mise bootstrap's stdin is a pipe that never closes, so without
+  # /dev/null they hang (seen when bootstrapping the devbox over ssh).
+  fish -c 'functions -q fisher; or begin; curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source; and fisher install jorgebucaran/fisher; end' </dev/null
+  fish -c 'fisher update' </dev/null
 
   # Tide's config lives in fish universal variables, not a file we can symlink,
   # so it has to be replayed. 156 idempotent `set -U` calls; must run after
