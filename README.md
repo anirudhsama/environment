@@ -286,7 +286,7 @@ through these profiles.
 
   # devbox / dev-mbp-14, after mise bootstrap: pair from the M5 without the
   # code touching history or chat, then check `sq peers` on both ends
-  ssh <host> 'bash -lc "sq join"' < <(sq pair --share work)
+  sq pair --share work | ssh <host> 'bash -lc "sq join"'
 
   # every machine, once Work exists there: make it the default Identity and
   # give agents a token scoped to it
