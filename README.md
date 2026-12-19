@@ -270,6 +270,35 @@ through these profiles.
   Sync, but each Mac pairs once by hand: `browse pair`, then enter the code
   under the extension's Options → Pairing code. Restart agents after the first
   `mise bootstrap` so they load the MCP server.
+- Executor Browse (`sq`, pinned in the global mise config) runs on every
+  machine as `dev.mise.executor-browse` (launchd / systemd). The M5 Chrome's
+  Work profile carries the extension and its logins as Identity `work`; the
+  devbox (pacman Chromium) and dev-mbp-14 run headless Chromium with those
+  logins synced in over iroh. The other Chrome profiles stay unlinked. Agents
+  reach it as the `executor-browse` MCP, whose wrapper reads a token scoped to
+  `work` from `~/.config/executor-browse/agent-token`. The data dir is
+  `~/.squishy`. Manual steps, once per machine:
+
+  ```sh
+  # M5 only: unzip https://executor.sh/browse/executor-browse.zip somewhere
+  # permanent, then in the Work Chrome profile: chrome://extensions →
+  # Developer mode → Load unpacked, pick Identity Work, Enable Sync.
+
+  # devbox / dev-mbp-14, after mise bootstrap: pair from the M5 without the
+  # code touching history or chat, then check `sq peers` on both ends
+  ssh <host> 'bash -lc "sq join"' < <(sq pair --share work)
+
+  # every machine, once Work exists there: make it the default Identity and
+  # give agents a token scoped to it
+  sq identities default work
+  mkdir -p ~/.config/executor-browse
+  (umask 077; sq tokens create agents --allow work | jq -r .token > ~/.config/executor-browse/agent-token)
+  ```
+
+  On a version bump, bump every machine together, then restart the daemon
+  (`launchctl kickstart -k gui/$(id -u)/dev.mise.executor-browse` or
+  `systemctl --user restart dev.mise.executor-browse`). Don't use `sq install`
+  / `sq start` / `sq update`: they manage a second copy in `~/.local/bin/sq`.
 - The DevboxDrop LaunchAgent stays a hand-written plist: it's `WatchPaths`
   driven and mise's launchd schema has no `WatchPaths`/`ThrottleInterval`.
 - Lean reference clones live in `~/code/references` (effect, opencode, t3code),

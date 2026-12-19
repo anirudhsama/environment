@@ -80,6 +80,9 @@
 # --- debugging ---
 "pacman:tcpdump" = "latest"
 
+# --- executor browse (headless browser for the sq daemon) ---
+"pacman:chromium" = "latest"
+
 # --- 3. dotfiles (Linux-only) ------------------------------------------------
 # [dotfiles] has no per-entry OS filter, but a [dotfiles] table inside a
 # platform config effectively is one — this only applies where mise loads
@@ -127,6 +130,19 @@ restart_sec = "10"
 timeout_stop_sec = "300"
 standard_output = "append:%h/.simlock/gateway/daemon.log"
 standard_error = "append:%h/.simlock/gateway/daemon.log"
+wanted_by = ["default.target"]
+
+# Executor Browse daemon: headless Chromium (/usr/bin/chromium) with the logins
+# synced from the M5 (see README). Runs `sq serve` itself, not sq's installer
+# service. Linger keeps it up after logout. The shim follows the pinned
+# version, so a bump needs a restart only.
+[bootstrap.linux.systemd.units.executor-browse]
+description = "Executor Browse sync daemon"
+after = ["network-online.target"]
+type = "simple"
+exec_start = "%h/.local/share/mise/shims/sq serve --lazy-browser"
+restart = "on-failure"
+restart_sec = "10"
 wanted_by = ["default.target"]
 
 # No mise exec: this spawns nothing, so it would be pure overhead.

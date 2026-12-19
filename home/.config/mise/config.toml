@@ -42,6 +42,13 @@ hasura-cli = "latest"
 # The package name is under 30 days old, which trips mise's supply-chain
 # check; it is OpenCode's, published from anomalyco/browse.
 "npm:@opencode/browse" = { version = "latest", auto_update = true, allow_low_downloads = true, os = ["macos"] }
+# Executor Browse (UsefulSoftwareCo/executor-browse): the `sq` daemon that syncs
+# the M5 Chrome's logins to the other machines' headless Chromium, and the
+# `sq mcp` bridge agents drive it through. Every machine, unlike browse. The
+# vendor binaries live on executor.sh, not GitHub releases. Pinned rather than
+# auto_update: paired peers sync with each other, so bump all machines together
+# and restart the daemons (see README). mise strips the -darwin-arm64 suffix.
+"http:executor-browse" = { version = "0.7.13", bin = "sq", url = 'https://executor.sh/browse/sq/{{ version }}/sq-{{ os(macos="darwin") }}-{{ arch() }}', checksum_url = "https://executor.sh/browse/sq/{{ version }}/SHA256SUMS", version_list_url = "https://executor.sh/browse/sq/stable.txt" }
 
 # Android CLI: mise installs the launcher, which keeps the real CLI under
 # ~/.android/bin and ~/.android/cli. ~/.androidrc picks the SDK per platform.

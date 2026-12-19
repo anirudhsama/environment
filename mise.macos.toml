@@ -71,6 +71,11 @@
 [dotfiles]
 "~/.gradle/gradle.properties" = { source = "home/.gradle/gradle.properties.macos", mode = "symlink" }
 "~/.androidrc" = { source = "home/.androidrc.macos", mode = "symlink" }
+# Executor Browse extension -> sq daemon over Native Messaging. Real files, not
+# symlinks into ~/Documents: Chrome launches the host and can be denied TCC
+# access to this repo. The manifest needs an absolute path, hence the template.
+"~/Library/Application Support/Google/Chrome/NativeMessagingHosts/software.squishy.sq.json" = { source = "home/Library/Application Support/Google/Chrome/NativeMessagingHosts/software.squishy.sq.json", mode = "template" }
+"~/.local/share/executor-browse/native-host" = { source = "home/.local/share/executor-browse/native-host", mode = "copy", permissions = "755" }
 
 # --- 6. LaunchAgents ---------------------------------------------------------
 # DevboxDrop stays hand-installed: it's WatchPaths driven and mise's launchd
@@ -86,6 +91,21 @@ start_calendar_interval = { hour = 6, minute = 0 }
 environment = { PATH = "/opt/homebrew/bin:/usr/bin:/bin" }
 stdout_path = "~/Library/Logs/reference-repos.log"
 stderr_path = "~/Library/Logs/reference-repos.log"
+
+# Executor Browse daemon (see README). Runs `sq serve` itself rather than sq's
+# own installer service, which copies a second binary to ~/.local/bin/sq and
+# adds no login entry. The shim follows the pinned version, so a bump needs a
+# restart only. --lazy-browser: headless Chromium starts on the first browser
+# command; on the M5 agents normally use the extension's Chrome instead.
+[bootstrap.macos.launchd.agents.executor-browse]
+program = "/bin/sh"
+args = ["-c", 'exec "$HOME/.local/share/mise/shims/sq" serve --lazy-browser']
+run_at_load = true
+keep_alive_on_failure = true
+throttle_interval = 10
+environment = { PATH = "/usr/bin:/bin:/usr/sbin:/sbin" }
+stdout_path = "~/Library/Logs/executor-browse.log"
+stderr_path = "~/Library/Logs/executor-browse.log"
 
 # --- 8. login shell ----------------------------------------------------------
 # mise registers Homebrew Fish in /etc/shells before changing the account.

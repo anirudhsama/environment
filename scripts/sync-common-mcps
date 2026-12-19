@@ -44,6 +44,16 @@ sync_agent() {
       --yes \
       --agent "$agent"
   fi
+
+  # Executor Browse, every machine. The wrapper injects the scoped agent token.
+  local sq_mcp="$HOME/.local/bin/executor-browse-mcp"
+  if [[ -x "$HOME/.local/share/mise/shims/sq" && -x "$sq_mcp" ]]; then
+    bunx add-mcp "$sq_mcp" \
+      --name executor-browse \
+      --global \
+      --yes \
+      --agent "$agent"
+  fi
 }
 
 sync_agent claude-code claude

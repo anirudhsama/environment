@@ -1,0 +1,10 @@
+{
+  "name": "software.squishy.sq",
+  "description": "Executor Browse local sync service",
+  "path": "{{ env.HOME }}/.local/share/executor-browse/native-host",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://ofifpnmjlonfihnbijmopbgdffliidoj/",
+    "chrome-extension://fpgplhakaeodbmdpikmmnfakohejdmlj/"
+  ]
+}

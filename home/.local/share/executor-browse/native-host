@@ -1,0 +1,5 @@
+#!/bin/sh
+# Chrome's Native Messaging host for the Executor Browse extension. Manifests
+# can't pass arguments, so this supplies the subcommand. The daemon's default
+# port (7543) and data dir (~/.squishy) match the launchd agent's.
+exec "$HOME/.local/share/mise/shims/sq" native-host "$@"
