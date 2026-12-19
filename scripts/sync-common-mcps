@@ -33,23 +33,14 @@ sync_agent() {
       --transport http
   done
 
-  # browse is Mac-only (see the global mise config). Point at the mise shim:
-  # `browse install` would write versioned install paths that break on upgrade.
+  # browse (every machine: local Chrome on Macs, remote relay over Tailscale on
+  # the devbox). Point at the mise shim: `browse install` would write versioned
+  # install paths that break on upgrade.
   local browse="$HOME/.local/share/mise/shims/browse"
   if [[ -x "$browse" ]]; then
     bunx add-mcp "$browse" \
       --args mcp \
       --name browse \
-      --global \
-      --yes \
-      --agent "$agent"
-  fi
-
-  # Executor Browse, every machine. The wrapper injects the scoped agent token.
-  local sq_mcp="$HOME/.local/bin/executor-browse-mcp"
-  if [[ -x "$HOME/.local/share/mise/shims/sq" && -x "$sq_mcp" ]]; then
-    bunx add-mcp "$sq_mcp" \
-      --name executor-browse \
       --global \
       --yes \
       --agent "$agent"

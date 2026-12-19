@@ -290,34 +290,41 @@ through these profiles.
   start, so the unit copies a fixed one from `serve.env` into the service
   config before each start. Manual clients use username `opencode` and that
   password.
-- browse (the Chrome extension's MCP server) is Mac-only. Each Mac's agents use
-  that Mac's own Chrome through a local relay; the extension arrives by Chrome
-  Sync, but each Mac pairs once by hand: `browse pair`, then enter the code
-  under the extension's Options → Pairing code. Restart agents after the first
+- browse (the Chrome extension's MCP server) runs on every machine. On Macs,
+  the relay listens on `127.0.0.1` and drives that Mac's own Chrome. On the
+  devbox, `mise.linux.toml` sets `~/.config/browse/config.json` to
+  `{"hostname": "0.0.0.0"}` so the relay accepts connections over Tailscale
+  (`devbox.<tailnet>.ts.net:19988`) from a dedicated Chrome profile on
+  `dev-mbp-14`. Because one browse extension connects to one relay,
+  `dev-mbp-14` keeps two Chrome profiles (both running the Executor Browse
+  extension so M5's `work` logins stay synced into them): its primary profile
+  paired to `dev-mbp-14`'s local relay, and a `Devbox` profile paired to the
+  devbox's relay. Each profile pairs once by hand: `browse pair`, then enter
+  the code under the extension's Options → Pairing code (and the devbox
+  Tailscale address for the `Devbox` profile). Restart agents after the first
   `mise bootstrap` so they load the MCP server.
-- Executor Browse (`sq`, pinned in the global mise config) runs on every
-  machine as `dev.mise.executor-browse` (launchd / systemd). The M5 Chrome's
-  Work profile carries the extension and its logins as Identity `work`; the
-  devbox (pacman Chromium) and dev-mbp-14 run headless Chromium with those
-  logins synced in over iroh. The other Chrome profiles stay unlinked. Agents
-  reach it as the `executor-browse` MCP, whose wrapper reads a token scoped to
-  `work` from `~/.config/executor-browse/agent-token`. The data dir is
+- Executor Browse (`sq`, pinned in the global mise config) runs as
+  `dev.mise.executor-browse` (launchd / systemd) purely for background login
+  sync — agents drive Chrome through `browse`, not `executor-browse` MCP. The
+  M5 Chrome's Work profile carries the extension and syncs its logins as
+  Identity `work` over iroh; `dev-mbp-14` loads the extension into both of its
+  Chrome profiles so agents using `browse` (locally and from the devbox) get
+  those synced logins. Other Chrome profiles stay unlinked. The data dir is
   `~/.squishy`. Manual steps, once per machine:
 
   ```sh
-  # M5 only: unzip https://executor.sh/browse/executor-browse.zip somewhere
-  # permanent, then in the Work Chrome profile: chrome://extensions →
-  # Developer mode → Load unpacked, pick Identity Work, Enable Sync.
+  # M5 and dev-mbp-14 Chrome profiles: unzip
+  # https://executor.sh/browse/executor-browse.zip somewhere permanent
+  # (e.g. ~/.local/share/executor-browse/extension), then in Chrome:
+  # chrome://extensions → Developer mode → Load unpacked, pick Identity Work,
+  # Enable Sync.
 
-  # devbox / dev-mbp-14, after mise bootstrap: pair from the M5 without the
+  # dev-mbp-14 / devbox, after mise bootstrap: pair from the M5 without the
   # code touching history or chat, then check `sq peers` on both ends
   sq pair --share work | ssh <host> 'bash -lc "sq join"'
 
-  # every machine, once Work exists there: make it the default Identity and
-  # give agents a token scoped to it
+  # every machine, once Work exists there: make it the default Identity
   sq identities default work
-  mkdir -p ~/.config/executor-browse
-  (umask 077; sq tokens create agents --allow work | jq -r .token > ~/.config/executor-browse/agent-token)
   ```
 
   On a version bump, bump every machine together, then restart the daemon

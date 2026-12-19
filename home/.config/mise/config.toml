@@ -36,19 +36,21 @@ hasura-cli = "latest"
 "npm:vercel" = { version = "latest", auto_update = true }
 "npm:agent-browser" = { version = "latest", auto_update = true }
 # browse (anomalyco/browse): the MCP server and relay behind the browse Chrome
-# extension, so agents drive the Mac's signed-in Chrome. Macs only: the devbox
-# has no display. Its self-updater doesn't touch a mise install, so
-# auto_update owns upgrades. sync-common-mcps registers it with the agents.
-# The package name is under 30 days old, which trips mise's supply-chain
-# check; it is OpenCode's, published from anomalyco/browse.
-"npm:@opencode/browse" = { version = "latest", auto_update = true, allow_low_downloads = true, os = ["macos"] }
+# extension. Macs drive their local Chrome; the devbox opens its relay on
+# 0.0.0.0 (via mise.linux.toml) and pairs over Tailscale to a dedicated Chrome
+# profile on dev-mbp-14 whose logins stay synced from M5 via Executor Browse.
+# Its self-updater doesn't touch a mise install, so auto_update owns upgrades.
+# sync-common-mcps registers it with the agents. The package name is under 30
+# days old, which trips mise's supply-chain check; it is OpenCode's, published
+# from anomalyco/browse.
+"npm:@opencode/browse" = { version = "latest", auto_update = true, allow_low_downloads = true }
 # Executor Browse (UsefulSoftwareCo/executor-browse): the `sq` daemon that syncs
-# the M5 Chrome's logins to the other machines' headless Chromium, and the
-# `sq mcp` bridge agents drive it through. Every machine, unlike browse. The
-# vendor binaries live on executor.sh, not GitHub releases. Pinned rather than
-# auto_update: paired peers sync with each other, so bump all machines together
-# and restart the daemons (see README). The platform list keeps a lockfile that
-# records every platform from asking for a Windows build that doesn't exist.
+# the M5 Chrome's logins across machines over iroh. Used purely for login sync
+# (agents drive Chrome through `browse`, not `sq mcp`). The vendor binaries live
+# on executor.sh, not GitHub releases. Pinned rather than auto_update: paired
+# peers sync with each other, so bump all machines together and restart the
+# daemons (see README). The platform list keeps a lockfile that records every
+# platform from asking for a Windows build that doesn't exist.
 "http:executor-browse" = { version = "0.7.13", bin = "sq", checksum_url = "https://executor.sh/browse/sq/{{ version }}/SHA256SUMS", version_list_url = "https://executor.sh/browse/sq/stable.txt", platforms = { macos-arm64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-darwin-arm64" }, macos-x64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-darwin-x64" }, linux-arm64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-linux-arm64" }, linux-x64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-linux-x64" } } }
 
 # Android CLI: mise installs the launcher, which keeps the real CLI under
