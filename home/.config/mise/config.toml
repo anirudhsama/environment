@@ -47,8 +47,9 @@ hasura-cli = "latest"
 # `sq mcp` bridge agents drive it through. Every machine, unlike browse. The
 # vendor binaries live on executor.sh, not GitHub releases. Pinned rather than
 # auto_update: paired peers sync with each other, so bump all machines together
-# and restart the daemons (see README). mise strips the -darwin-arm64 suffix.
-"http:executor-browse" = { version = "0.7.13", bin = "sq", url = 'https://executor.sh/browse/sq/{{ version }}/sq-{{ os(macos="darwin") }}-{{ arch() }}', checksum_url = "https://executor.sh/browse/sq/{{ version }}/SHA256SUMS", version_list_url = "https://executor.sh/browse/sq/stable.txt" }
+# and restart the daemons (see README). The platform list keeps a lockfile that
+# records every platform from asking for a Windows build that doesn't exist.
+"http:executor-browse" = { version = "0.7.13", bin = "sq", checksum_url = "https://executor.sh/browse/sq/{{ version }}/SHA256SUMS", version_list_url = "https://executor.sh/browse/sq/stable.txt", platforms = { macos-arm64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-darwin-arm64" }, macos-x64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-darwin-x64" }, linux-arm64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-linux-arm64" }, linux-x64 = { url = "https://executor.sh/browse/sq/{{ version }}/sq-linux-x64" } } }
 
 # Android CLI: mise installs the launcher, which keeps the real CLI under
 # ~/.android/bin and ~/.android/cli. ~/.androidrc picks the SDK per platform.
